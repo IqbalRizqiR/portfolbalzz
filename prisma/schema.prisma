@@ -1,0 +1,256 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AccentTone {
+  SKY
+  MINT
+  CORAL
+}
+
+enum ProjectCategory {
+  PRODUCTION
+  RD
+  SAAS
+  OPEN_SOURCE
+}
+
+enum PublishStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum InquiryStatus {
+  UNREAD
+  READ
+  REPLIED
+  ARCHIVED
+}
+
+enum UploadPurpose {
+  AVATAR
+  PROJECT_COVER
+  CERTIFICATE_IMAGE
+  CV_PDF
+  OG_IMAGE
+}
+
+enum AssetStatus {
+  PENDING
+  VERIFIED
+  DELETED
+}
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  role         String    @default("ADMIN")
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model SiteSettings {
+  id                   String    @id @default("default")
+  brandName            String    @default("balzz.dev")
+  ownerName            String    @default("Iqbal Rizqi Ramadhan")
+  ownerInitials        String    @default("IR")
+  roleTitle            String    @default("Fullstack & DevOps")
+  location             String    @default("Malang, ID")
+  timezone             String    @default("WIB / UTC+7")
+  email                String    @default("rama.ramajr125@gmail.com")
+  openToWork           Boolean   @default(true)
+  availabilityLabel    String    @default("Open for Work")
+  avatarUrl            String?
+  avatarKey            String?
+  cvPdfUrl             String?
+  cvPdfKey             String?
+  cvFileName           String?   @default("Iqbal-CV-2026.pdf")
+  heroHeadline         String
+  heroDescription      String
+  heroPrimaryCta       String    @default("Explore Projects ->")
+  heroSecondaryCta     String    @default("Let's Talk")
+  heroCodeFilename     String    @default("deploy.tf · production")
+  heroCodeSnippet      String
+  heroFloatingChips    Json      @default("[]")
+  aboutSectionTitle    String    @default("About Me & My Journey")
+  aboutSectionSubtitle String
+  aboutHeading         String
+  aboutBioParagraphs   Json      @default("[]")
+  aboutStats           Json      @default("[]")
+  contactTitle         String    @default("Let's Build Something Together")
+  contactSubtitle      String
+  githubUrl            String    @default("https://github.com/balzz")
+  linkedinUrl          String    @default("https://linkedin.com/in/iqbal-rizqi")
+  footerCopyright      String
+  metaTitle            String
+  metaTitleTemplate    String    @default("%s | balzz.dev")
+  metaDescription      String
+  metaKeywords         String[]  @default([])
+  ogImageUrl           String?
+  ogImageKey           String?
+  canonicalBaseUrl     String    @default("https://balzz.dev")
+  twitterHandle        String?
+  deployWebhookUrl     String?
+  deployRegion         String    @default("ap-southeast-1 (AWS)")
+  lastDeploySha        String    @default("main@4f9a2c")
+  lastDeployedAt       DateTime  @default(now())
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+}
+
+model Project {
+  id                     String          @id @default(cuid())
+  slug                   String          @unique
+  title                  String
+  statusBadge            String
+  statusTone             AccentTone      @default(SKY)
+  category               ProjectCategory @default(PRODUCTION)
+  shortSummary           String
+  techStack              String[]        @default([])
+  telemetryTag           String?
+  telemetrySnippet       String?
+  coverImageUrl          String?
+  coverImageKey          String?
+  liveUrl                String?
+  repoUrl                String?
+  status                 PublishStatus   @default(PUBLISHED)
+  isFeaturedOnHome       Boolean         @default(true)
+  hasCaseStudy           Boolean         @default(false)
+  sortOrder              Int             @default(0)
+  caseStudyEyebrow       String?         @default("FLAGSHIP CASE STUDY")
+  caseStudyTitle         String?
+  caseStudySubtitle      String?
+  clientName             String?
+  role                   String?
+  timeline               String?
+  architectureNodes      Json            @default("[]")
+  devopsLayerStack       String?
+  appDecisions           String[]        @default([])
+  infraDecisions         String[]        @default([])
+  metaTitle              String?
+  metaDescription        String?
+  linkedinPostDraft      String?
+  lastSharedToLinkedinAt DateTime?
+  createdAt              DateTime        @default(now())
+  updatedAt              DateTime        @updatedAt
+
+  @@index([status, isFeaturedOnHome, sortOrder])
+  @@index([category])
+}
+
+model JourneyMilestone {
+  id            String     @id @default(cuid())
+  yearLabel     String
+  title         String
+  description   String
+  accentTone    AccentTone @default(SKY)
+  isHighlighted Boolean    @default(false)
+  sortOrder     Int        @default(0)
+  isPublished   Boolean    @default(true)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@index([isPublished, sortOrder])
+}
+
+model SkillCategory {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  sortOrder Int      @default(0)
+  skills    Skill[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([sortOrder])
+}
+
+model Skill {
+  id         String        @id @default(cuid())
+  categoryId String
+  category   SkillCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  name       String
+  accentTone AccentTone    @default(SKY)
+  sortOrder  Int           @default(0)
+  isVisible  Boolean       @default(true)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@index([categoryId, isVisible, sortOrder])
+}
+
+model Certificate {
+  id            String     @id @default(cuid())
+  title         String
+  badgeLabel    String
+  badgeTone     AccentTone @default(SKY)
+  yearLabel     String
+  issueYear     Int?
+  issueMonth    Int?
+  issuer        String
+  credentialId  String?
+  credentialUrl String?
+  imageUrl      String?
+  imageKey      String?
+  sortOrder     Int        @default(0)
+  isPublished   Boolean    @default(true)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@index([isPublished, sortOrder])
+}
+
+model Inquiry {
+  id               String        @id @default(cuid())
+  senderName       String
+  senderEmail      String
+  subject          String        @default("Portfolio Inquiry")
+  message          String
+  source           String        @default("contact-modal")
+  status           InquiryStatus @default(UNREAD)
+  aiSuggestedReply String?
+  repliedAt        DateTime?
+  ipHash           String?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model MediaAsset {
+  id               String        @id @default(cuid())
+  objectKey        String        @unique
+  publicUrl        String
+  purpose          UploadPurpose
+  mimeType         String
+  sizeBytes        Int
+  originalFilename String
+  status           AssetStatus   @default(PENDING)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([status, purpose])
+}
+
+model AiGenerationLog {
+  id           String   @id @default(cuid())
+  feature      String
+  model        String
+  promptTokens Int      @default(0)
+  outputTokens Int      @default(0)
+  latencyMs    Int      @default(0)
+  entityType   String?
+  entityId     String?
+  createdAt    DateTime @default(now())
+
+  @@index([feature, createdAt])
+}
