@@ -4,7 +4,6 @@ import type { Metadata } from "next";
 import { ArrowLeft, ArrowRight, ArrowDown, ExternalLink, Code2 } from "lucide-react";
 import {
   getProjectBySlug,
-  getPublishedProjectSlugs,
   getSiteSettings,
 } from "@/lib/portfolio-data";
 import { AdaptiveNavbar } from "@/components/public/adaptive-navbar";
@@ -12,12 +11,7 @@ import { TONE_STYLES } from "@/components/ui/accent-pill";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 
-export const revalidate = 3600;
-
-export async function generateStaticParams() {
-  const slugs = await getPublishedProjectSlugs();
-  return slugs.map((slug) => ({ slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,

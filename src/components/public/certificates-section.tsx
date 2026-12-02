@@ -44,6 +44,7 @@ export function CertificatesSection({
                       src={cert.imageUrl}
                       alt={cert.title}
                       fill
+                      unoptimized
                       className="object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                     <span className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 rounded-full bg-[#0B0E14]/85 border border-white/[0.15] px-2.5 py-1 font-mono text-[10px] text-[#F8FAFC] opacity-90 group-hover:border-[#38BDF8]/50">
@@ -99,6 +100,7 @@ export function CertificatesSection({
                 src={previewCert.imageUrl}
                 alt={previewCert.title}
                 fill
+                unoptimized
                 className="object-contain"
               />
             </div>

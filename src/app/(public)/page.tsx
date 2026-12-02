@@ -1,7 +1,7 @@
 import { getHomeData } from "@/lib/portfolio-data";
 import { PortfolioHomeClient } from "@/components/public/portfolio-home-client";
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const data = await getHomeData();

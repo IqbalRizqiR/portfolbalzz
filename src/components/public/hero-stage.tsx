@@ -15,6 +15,12 @@ export function HeroStage({
   settings: SiteSettingsDTO;
   onOpenContact: () => void;
 }) {
+  const [avatarError, setAvatarError] = React.useState(false);
+
+  React.useEffect(() => {
+    setAvatarError(false);
+  }, [settings.avatarUrl]);
+
   const topRightChip = settings.heroFloatingChips.find(
     (c) => c.position === "top-right"
   );
@@ -98,12 +104,15 @@ export function HeroStage({
               {/* Floating Portrait Card */}
               <div className="relative ml-auto w-[88%] rounded-[20px] border border-white/[0.1] bg-[#131722]/90 p-7 text-center shadow-[0_24px_60px_rgba(0,0,0,0.55)]">
                 <div className="mx-auto flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-2 border-[#38BDF8]/60 bg-[#0B0E14] shadow-[0_0_32px_rgba(56,189,248,0.18)]">
-                  {settings.avatarUrl ? (
+                  {settings.avatarUrl && !avatarError ? (
                     <Image
                       src={settings.avatarUrl}
                       alt={settings.ownerName}
                       width={96}
                       height={96}
+                      unoptimized
+                      priority
+                      onError={() => setAvatarError(true)}
                       className="h-full w-full object-cover"
                     />
                   ) : (

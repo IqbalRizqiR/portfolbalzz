@@ -37,6 +37,7 @@ export default async function AdminDashboardLayout({
       brandName={data.settings.brandName}
       ownerName={data.settings.ownerName}
       ownerInitials={data.settings.ownerInitials}
+      avatarUrl={data.settings.avatarUrl}
       counts={{
         projects: data.counts.projects,
         milestones: data.counts.milestones,

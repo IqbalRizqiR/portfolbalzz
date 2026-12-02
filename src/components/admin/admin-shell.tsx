@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 import {
@@ -43,6 +44,7 @@ export function AdminShell({
   brandName,
   ownerName,
   ownerInitials,
+  avatarUrl,
   counts,
   commandItems,
   children,
@@ -50,6 +52,7 @@ export function AdminShell({
   brandName: string;
   ownerName: string;
   ownerInitials: string;
+  avatarUrl?: string | null;
   counts: AdminShellCounts;
   commandItems: CommandItem[];
   children: React.ReactNode;
@@ -265,8 +268,18 @@ export function AdminShell({
         <div className="rounded-[12px] border border-white/[0.08] bg-[#0B0E14]/80 p-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#38BDF8]/40 bg-[#1B2130] text-xs font-bold text-[#F8FAFC]">
-                {ownerInitials}
+              <div className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#38BDF8]/40 bg-[#1B2130] text-xs font-bold text-[#F8FAFC]">
+                {avatarUrl ? (
+                  <Image
+                    src={avatarUrl}
+                    alt={ownerName}
+                    fill
+                    unoptimized
+                    className="object-cover"
+                  />
+                ) : (
+                  ownerInitials
+                )}
               </div>
               <div className="min-w-0">
                 <div className="truncate text-xs font-semibold text-[#F8FAFC]">

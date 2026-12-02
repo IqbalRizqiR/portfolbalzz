@@ -1,7 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { UploadCloud, FileText, Image as ImageIcon, Loader2, Trash2 } from "lucide-react";
+import NextImage from "next/image";
+import {
+  UploadCloud,
+  FileText,
+  Image as ImageIcon,
+  Loader2,
+  Trash2,
+  AlertTriangle,
+} from "lucide-react";
 import type { UploadPurposeType } from "@/lib/storage/policy";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/components/ui/cn";
@@ -33,6 +41,12 @@ export function R2Uploader({
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = React.useState(false);
   const [dragging, setDragging] = React.useState(false);
+  const [previewError, setPreviewError] = React.useState(false);
+  const [justUploaded, setJustUploaded] = React.useState(false);
+
+  React.useEffect(() => {
+    setPreviewError(false);
+  }, [currentUrl]);
 
   async function processFile(file: File) {
     setUploading(true);
@@ -76,12 +90,14 @@ export function R2Uploader({
         throw new Error(confirmData.error || "Server magic-byte check failed.");
       }
 
+      setPreviewError(false);
+      setJustUploaded(true);
       onUploaded({
         publicUrl: confirmData.publicUrl,
         objectKey: confirmData.objectKey,
         originalFilename: confirmData.originalFilename,
       });
-      toast.push("success", `${label} verified and uploaded to Cloudflare R2.`);
+      toast.push("success", `${label} verified on R2. Click Save to publish!`);
     } catch (err) {
       toast.push(
         "error",
@@ -93,8 +109,10 @@ export function R2Uploader({
     }
   }
 
+  const isImage = purpose !== "CV_PDF";
+
   return (
-    <div className="space-y-2">
+    <div className="space-y-2.5">
       <div className="flex items-center justify-between">
         <span className="font-mono text-[11px] uppercase tracking-wider text-[#94A3B8]">
           {label}
@@ -135,7 +153,7 @@ export function R2Uploader({
         {uploading ? (
           <div className="flex items-center gap-2 text-xs text-[#38BDF8]">
             <Loader2 className="h-4 w-4 animate-spin" />
-            Signing & verifying magic bytes on R2...
+            Signing &amp; verifying magic bytes on R2...
           </div>
         ) : (
           <>
@@ -144,38 +162,114 @@ export function R2Uploader({
               Drop file or <span className="text-[#38BDF8] underline">browse</span>
             </p>
             <p className="mt-0.5 font-mono text-[10px] text-[#64748B]">
-              Pre-signed R2 direct upload · MIME & signature verified
+              Pre-signed R2 direct upload · MIME &amp; signature verified
             </p>
           </>
         )}
       </div>
 
       {currentUrl && (
-        <div className="flex items-center justify-between gap-3 rounded-[10px] border border-white/[0.08] bg-[#1B2130]/70 px-3 py-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            {purpose === "CV_PDF" ? (
-              <FileText className="h-4 w-4 shrink-0 text-[#34D399]" />
-            ) : (
-              <ImageIcon className="h-4 w-4 shrink-0 text-[#38BDF8]" />
-            )}
-            <a
-              href={currentUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="truncate text-xs text-[#F8FAFC] hover:text-[#38BDF8]"
-            >
-              {currentFilename || currentUrl}
-            </a>
-          </div>
-          {onClear && (
-            <button
-              type="button"
-              onClick={onClear}
-              aria-label="Remove asset"
-              className="rounded p-1 text-[#94A3B8] hover:text-[#FB7185] cursor-pointer"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-            </button>
+        <div className="rounded-[12px] border border-white/[0.08] bg-[#1B2130]/65 p-3 space-y-2.5">
+          {isImage && !previewError && purpose === "AVATAR" && (
+            <div className="flex items-center gap-3.5">
+              <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-[#38BDF8]/50 bg-[#0B0E14]">
+                <NextImage
+                  src={currentUrl}
+                  alt={label}
+                  fill
+                  unoptimized
+                  className="object-cover"
+                  onError={() => setPreviewError(true)}
+                />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="font-mono text-[10px] uppercase tracking-wider text-[#34D399]">
+                  ● Live Avatar Preview
+                </div>
+                <a
+                  href={currentUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-1 block truncate text-xs text-[#F8FAFC] hover:text-[#38BDF8]"
+                >
+                  {currentFilename || currentUrl}
+                </a>
+              </div>
+              {onClear && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setJustUploaded(false);
+                    onClear();
+                  }}
+                  aria-label="Remove asset"
+                  className="rounded p-1.5 text-[#94A3B8] hover:bg-white/[0.06] hover:text-[#FB7185] cursor-pointer"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+          )}
+
+          {isImage && !previewError && purpose !== "AVATAR" && (
+            <div className="relative aspect-[16/10] max-h-44 w-full overflow-hidden rounded-[10px] border border-white/[0.08] bg-[#0B0E14]">
+              <NextImage
+                src={currentUrl}
+                alt={label}
+                fill
+                unoptimized
+                className="object-cover"
+                onError={() => setPreviewError(true)}
+              />
+            </div>
+          )}
+
+          {isImage && previewError && (
+            <div className="flex items-center gap-2 rounded-[10px] border border-[#FB7185]/35 bg-[#FB7185]/10 px-3 py-2 text-xs text-[#FB7185]">
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              <span>
+                Image uploaded, but preview failed to load from R2 public URL.
+              </span>
+            </div>
+          )}
+
+          {(!isImage || purpose !== "AVATAR" || previewError) && (
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                {purpose === "CV_PDF" ? (
+                  <FileText className="h-4 w-4 shrink-0 text-[#34D399]" />
+                ) : (
+                  <ImageIcon className="h-4 w-4 shrink-0 text-[#38BDF8]" />
+                )}
+                <a
+                  href={currentUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="truncate text-xs text-[#F8FAFC] hover:text-[#38BDF8]"
+                >
+                  {currentFilename || currentUrl}
+                </a>
+              </div>
+              {onClear && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setJustUploaded(false);
+                    onClear();
+                  }}
+                  aria-label="Remove asset"
+                  className="rounded p-1 text-[#94A3B8] hover:text-[#FB7185] cursor-pointer"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          )}
+
+          {justUploaded && (
+            <div className="font-mono text-[10px] text-[#38BDF8]">
+              Remember to click Save to publish changes to the live site.
+            </div>
           )}
         </div>
       )}

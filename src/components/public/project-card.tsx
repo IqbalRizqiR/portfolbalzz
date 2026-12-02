@@ -40,6 +40,7 @@ export function ProjectCard({
                 src={project.coverImageUrl}
                 alt={project.title}
                 fill
+                unoptimized
                 className="object-cover"
               />
             </div>

@@ -249,6 +249,7 @@ export function CertificatesManager({
                       src={cert.imageUrl}
                       alt={cert.title}
                       fill
+                      unoptimized
                       className="object-cover"
                     />
                   </div>
