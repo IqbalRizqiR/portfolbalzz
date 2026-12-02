@@ -178,21 +178,21 @@ export async function getSiteSettings(): Promise<SiteSettingsDTO> {
     return DEFAULT_SETTINGS;
   }
 
-  return withRedisCache(
-    CACHE_KEYS.settings,
-    CACHE_TTL_SECONDS.settings,
-    async () => {
-      try {
+  try {
+    return await withRedisCache(
+      CACHE_KEYS.settings,
+      CACHE_TTL_SECONDS.settings,
+      async () => {
         const row = await prisma.siteSettings.findUnique({
           where: { id: "default" },
         });
         return row ? mapSiteSettings(row) : DEFAULT_SETTINGS;
-      } catch (err) {
-        console.warn("[portfolio-data:getSiteSettings] fallback:", err);
-        return DEFAULT_SETTINGS;
       }
-    }
-  );
+    );
+  } catch (err) {
+    console.warn("[portfolio-data:getSiteSettings] fallback:", err);
+    return DEFAULT_SETTINGS;
+  }
 }
 
 export async function getHomeData(): Promise<HomePortfolioPayload> {
@@ -200,8 +200,8 @@ export async function getHomeData(): Promise<HomePortfolioPayload> {
     return DEFAULT_PORTFOLIO_DATA;
   }
 
-  return withRedisCache(CACHE_KEYS.home, CACHE_TTL_SECONDS.home, async () => {
-    try {
+  try {
+    return await withRedisCache(CACHE_KEYS.home, CACHE_TTL_SECONDS.home, async () => {
       const [settingsRow, projects, milestones, skillCategories, certificates] =
         await Promise.all([
           prisma.siteSettings.findUnique({ where: { id: "default" } }),
@@ -235,11 +235,11 @@ export async function getHomeData(): Promise<HomePortfolioPayload> {
         skillCategories: skillCategories.map(mapSkillCategory),
         certificates: certificates.map(mapCertificate),
       };
-    } catch (err) {
-      console.warn("[portfolio-data:getHomeData] fallback:", err);
-      return DEFAULT_PORTFOLIO_DATA;
-    }
-  });
+    });
+  } catch (err) {
+    console.warn("[portfolio-data:getHomeData] fallback:", err);
+    return DEFAULT_PORTFOLIO_DATA;
+  }
 }
 
 export async function getProjectBySlug(
@@ -253,23 +253,23 @@ export async function getProjectBySlug(
     );
   }
 
-  return withRedisCache(
-    CACHE_KEYS.project(slug),
-    CACHE_TTL_SECONDS.project,
-    async () => {
-      try {
+  try {
+    return await withRedisCache(
+      CACHE_KEYS.project(slug),
+      CACHE_TTL_SECONDS.project,
+      async () => {
         const row = await prisma.project.findFirst({
           where: { slug, status: "PUBLISHED" },
         });
         return row ? mapProject(row) : null;
-      } catch (err) {
-        console.warn(`[portfolio-data:getProjectBySlug:${slug}] fallback:`, err);
-        return (
-          DEFAULT_PORTFOLIO_DATA.projects.find((p) => p.slug === slug) ?? null
-        );
       }
-    }
-  );
+    );
+  } catch (err) {
+    console.warn(`[portfolio-data:getProjectBySlug:${slug}] fallback:`, err);
+    return (
+      DEFAULT_PORTFOLIO_DATA.projects.find((p) => p.slug === slug) ?? null
+    );
+  }
 }
 
 export async function getPublishedProjectSlugs(): Promise<string[]> {
